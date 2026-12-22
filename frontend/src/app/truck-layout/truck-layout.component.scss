@@ -1,0 +1,275 @@
+// Palette: paper, ink, rubber, steel, hazard. Hazard marks only the selected axle.
+:host {
+  --paper: #ece8df;
+  --ink: #1c2127;
+  --rubber: #2b2f35;
+  --steel: #9aa3ad;
+  --cab: #4a535d;
+  --hazard: #f0b323;
+  --line: rgba(28, 33, 39, 0.16);
+
+  display: block;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Barlow", system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  min-height: 100vh;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 3rem clamp(1.5rem, 4vw, 3.5rem);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+}
+
+.page-head {
+  max-width: 34rem;
+
+  h1 {
+    margin: 0;
+    font-family: "Barlow Condensed", "Barlow", sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    margin: 0.75rem 0 0;
+    color: var(--cab);
+    max-width: 36ch;
+  }
+}
+
+.truck {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 0 auto;
+  display: block;
+
+  .cab {
+    fill: var(--cab);
+  }
+
+  .windshield {
+    fill: var(--steel);
+    opacity: 0.55;
+  }
+
+  .mirror,
+  .chassis {
+    fill: var(--steel);
+  }
+
+  .beam {
+    stroke: var(--steel);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .axle {
+    cursor: pointer;
+    outline: none;
+    transform-box: fill-box;
+    transform-origin: center;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: axle-in 340ms ease-out both;
+    }
+
+    &:focus-visible .tire {
+      stroke: var(--ink);
+      stroke-width: 3;
+    }
+
+    &.is-selected .tire {
+      fill: var(--hazard);
+    }
+
+    &.is-selected .tire-label {
+      fill: var(--ink);
+    }
+  }
+
+  .tire {
+    fill: var(--rubber);
+    transition: fill 180ms ease;
+  }
+
+  .tire-label {
+    fill: var(--paper);
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+}
+
+@keyframes axle-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 3rem clamp(1.25rem, 3vw, 2.25rem);
+  border-left: 1px solid var(--ink);
+
+  h2 {
+    margin: 0;
+    font-family: "Barlow Condensed", sans-serif;
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+}
+
+.axle-count {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn {
+  flex: 1;
+  padding: 0.55rem 0.9rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 600 1rem/1.2 "Barlow", sans-serif;
+  cursor: pointer;
+
+  &.btn-solid {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+.axle-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.axle-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.5rem 0.75rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 0 0 0 transparent;
+  transition: background 180ms ease;
+
+  &.is-selected {
+    background: rgba(240, 179, 35, 0.2);
+    box-shadow: inset 4px 0 0 var(--hazard);
+  }
+}
+
+.axle-name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 1.15rem/1.2 "Barlow Condensed", sans-serif;
+  text-align: left;
+  cursor: pointer;
+
+  .axle-role {
+    font: 500 0.875rem/1 "Barlow", sans-serif;
+    color: var(--cab);
+  }
+}
+
+.tire-options {
+  display: flex;
+  border: 1.5px solid var(--ink);
+
+  .option {
+    min-width: 2.75rem;
+    padding: 0.35rem 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 600 1rem/1 "Barlow Condensed", sans-serif;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    & + .option {
+      border-left: 1.5px solid var(--ink);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+  }
+}
+
+button:focus-visible {
+  outline: 3px solid var(--hazard);
+  outline-offset: 2px;
+}
+
+.total {
+  margin: auto 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1.5px solid var(--ink);
+
+  .total-value {
+    font: 700 3rem/1 "Barlow Condensed", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .total-label {
+    color: var(--cab);
+  }
+}
+
+@media (max-width: 800px) {
+  .sheet {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    border-left: 0;
+    border-top: 1px solid var(--ink);
+  }
+}

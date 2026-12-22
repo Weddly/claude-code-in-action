@@ -1,0 +1,106 @@
+<div class="sheet">
+  <section class="stage" aria-labelledby="page-title">
+    <header class="page-head">
+      <h1 id="page-title">Tire layout</h1>
+      <p>Set the number of axles, then the tires on each one. Select an axle in the drawing or the list to edit it.</p>
+    </header>
+
+    <svg
+      class="truck"
+      role="img"
+      aria-labelledby="truck-title truck-desc"
+      [attr.viewBox]="drawing().viewBox"
+    >
+      <title id="truck-title">Top view of the truck</title>
+      <desc id="truck-desc">{{ totalTires() }} tires on {{ axles().length }} axles</desc>
+
+      <rect class="cab" x="132" y="48" width="136" height="118" rx="28" />
+      <rect class="windshield" x="150" y="70" width="100" height="40" rx="8" />
+      <rect class="mirror" x="118" y="96" width="10" height="30" rx="3" />
+      <rect class="mirror" x="272" y="96" width="10" height="30" rx="3" />
+      <rect class="chassis" x="156" y="160" width="88" [attr.height]="drawing().chassisBottom - 160" />
+
+      @for (axle of drawing().axles; track axle.axleId) {
+        <g
+          class="axle"
+          role="button"
+          tabindex="0"
+          [class.is-selected]="axle.axleId === selectedAxleId()"
+          [attr.aria-label]="'Select axle ' + axle.number"
+          [attr.aria-pressed]="axle.axleId === selectedAxleId()"
+          (click)="selectAxle(axle.axleId)"
+          (keydown.enter)="selectAxle(axle.axleId)"
+          (keydown.space)="$event.preventDefault(); selectAxle(axle.axleId)"
+        >
+          <line
+            class="beam"
+            [attr.x1]="axle.beamX1"
+            [attr.x2]="axle.beamX2"
+            [attr.y1]="axle.y"
+            [attr.y2]="axle.y"
+          />
+          @for (wheel of axle.wheels; track wheel.label) {
+            <rect
+              class="tire"
+              [attr.x]="wheel.left"
+              [attr.y]="wheel.top"
+              [attr.width]="wheelWidth"
+              [attr.height]="wheelHeight"
+              rx="6"
+            />
+            <text class="tire-label" [attr.x]="wheel.cx" [attr.y]="wheel.cy">{{ wheel.label }}</text>
+          }
+        </g>
+      }
+    </svg>
+  </section>
+
+  <aside class="panel" aria-labelledby="panel-title">
+    <h2 id="panel-title">Axles</h2>
+
+    <div class="axle-count">
+      <button type="button" class="btn" (click)="removeAxle()" [disabled]="!canRemove()">
+        Remove axle
+      </button>
+      <button type="button" class="btn btn-solid" (click)="addAxle()" [disabled]="!canAdd()">
+        Add axle
+      </button>
+    </div>
+
+    <ul class="axle-list">
+      @for (axle of axles(); track axle.id; let i = $index) {
+        <li class="axle-row" [class.is-selected]="axle.id === selectedAxleId()">
+          <button
+            type="button"
+            class="axle-name"
+            [attr.aria-pressed]="axle.id === selectedAxleId()"
+            (click)="selectAxle(axle.id)"
+          >
+            <span>Axle {{ i + 1 }}</span>
+            @if (i === 0) {
+              <span class="axle-role">Steer</span>
+            }
+          </button>
+
+          <div class="tire-options" role="group" [attr.aria-label]="'Tires on axle ' + (i + 1)">
+            @for (option of tireOptions; track option) {
+              <button
+                type="button"
+                class="option"
+                [attr.aria-pressed]="axle.tires === option"
+                (click)="setTires(axle.id, option)"
+              >
+                {{ option }}
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+
+    <p class="total" aria-live="polite">
+      <span class="total-value">{{ totalTires() }}</span>
+      <span class="total-label">tires in total</span>
+    </p>
+  </aside>
+</div>
