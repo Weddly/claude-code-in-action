@@ -1,0 +1,16 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+frontend/.angular/
+
+# Editors / OS
+.idea/
+Thumbs.db
+.DS_Store
